@@ -8,4 +8,4 @@ Keep the backup private. It includes your original settings and a copy of the op
 
 The game and Steam have their own network and diagnostic behavior. UDK launch logs can include a computer name, Windows account, local address, device information and installation paths. Keep those logs, saved games, Steam data, crash dumps, screenshots with overlays and local build directories out of public reports.
 
-Report security issues privately through GitHub's security reporting feature if enabled, or contact the maintainer privately. Include the patch version, game build, relevant action and a short description with personal information removed. Do not attach game files or unredacted logs.
+Report security issues privately through GitHub's security reporting feature if enabled.
