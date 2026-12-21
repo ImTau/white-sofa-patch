@@ -1,0 +1,15 @@
+# Only the public source and documentation belong in Git.
+/*
+!/.gitignore
+!/README.md
+!/SECURITY.md
+!/build.cmd
+!/src/
+/src/*
+!/src/Program.cs
+!/src/Patch.cs
+!/src/Intro.cs
+!/tests/
+/tests/*
+!/tests/Checks.cs
+!/tests/run.cmd
