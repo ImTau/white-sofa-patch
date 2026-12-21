@@ -5,12 +5,12 @@ An unofficial Windows patch for the Steam edition of **Hippocampal: The White So
 ## Install
 
 1. Install the game through Steam, then close it.
-2. Open **Releases** on this repository and download **WhiteSofaPatch.exe**. The source archive is for developers.
+2. Open **Releases** on this repository and download **WhiteSofaPatch.exe**. [Verify the download](SECURITY.md#verify-the-download) before running it. The source archive is for developers.
 3. Run the patcher. Confirm the game folder or choose **Browse** and select the folder containing Binaries and UDKGame.
 4. Choose the resolution and frame limit, then click **Apply patch**. Wait for verification.
 5. Launch the game normally in Steam. Leave the in-game resolution selector alone. Remove custom Steam launch options that force another renderer or resolution if you want the tested DirectX 11 settings.
 
-Requires Windows with .NET Framework 4.8 and write access to a local Steam library. No separate PowerShell, Node or developer tools are needed by players. The executable is unsigned. If Windows policy blocks it, use the source build on a trusted machine or wait for a signed release.
+Requires Windows with .NET Framework 4.8 and write access to a local Steam library. No separate PowerShell, Node or developer tools are needed to run the patcher. The executable has no Windows Authenticode signature. If Windows policy blocks it, keep your security protections enabled.
 
 Supported game files are from Steam app 300900, build 266277. Other builds and previously modified opening maps are refused. If you already installed an earlier patch without this tool's backup, use that patch's own restore tool first.
 
@@ -36,8 +36,14 @@ This release uses the tuned settings for normal Steam launches. The game can cre
 
 ## Build and test
 
-Run **build.cmd** from the source folder using Windows with the .NET Framework 4.x compiler. Output goes to out/WhiteSofaPatch.exe. No package downloads are required.
+Run **build.cmd** from the source folder using Windows with the .NET Framework 4.x compiler. Output goes to `out/WhiteSofaPatch.exe`. No package downloads are required.
+
+The **Windows build** workflow runs on pushes to `main` and tags starting with `v`. Maintainers can also run it manually. Its `WhiteSofaPatch-Windows` artifact includes the executable, a checksum file and the licence. For public builds on `main` and version tags, the workflow also generates [GitHub build attestations](SECURITY.md#verify-the-build).
 
 Run **tests/run.cmd** with the path to a clean, supported game installation as its quoted argument. Tests work on temporary copies. They cover the map hash, apply, repeat apply, restoration, a failed write, altered backups, alternate display settings and preservation of a sample save. They do not start Steam or the game.
 
-The release contains patch code only. A separately installed copy of the game is required. This project has no affiliation with the game's developers, Valve or Epic Games.
+## Licence
+
+The patcher's code and documentation are released under the [MIT licence](LICENSE). Include that notice when redistributing the patcher. The licence excludes the game and its assets, including the map rebuilt on your computer. You need a separately installed copy of the game.
+
+This project has no affiliation with the game's developers, Valve or Epic Games.

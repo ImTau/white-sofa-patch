@@ -121,11 +121,38 @@ namespace WhiteSofa {
                 s.Flush(true);
             }
         }
-        static void Swap(string path,byte[] value){
+        static void DiscardStage(string path){
+            // A cleanup error must never hide a successful swap from the rollback stack.
+            try {File.Delete(path);}
+            catch(IOException){} catch(UnauthorizedAccessException){}
+        }
+        static void Swap(string path,byte[] expected,byte[] value){
             string temp=Local(path)+"."+Guid.NewGuid().ToString("N")+".tmp";
+            string prior=temp+".old";
             WriteNew(temp,value);
-            try {File.Replace(temp,Local(path),null);}
-            finally {if(File.Exists(temp))File.Delete(temp);}
+            try {
+                // Indexers and other readers can briefly hold a newly installed file.
+                // Check the old bytes again before every retry, including during rollback.
+                for(int attempt=0;;attempt++){
+                    try{
+                        if(!ReadGameFile(path).SequenceEqual(expected))
+                            throw new IOException("A file changed. Close the game and try again.");
+                        File.Replace(temp,Local(path),prior);
+                        DiscardStage(prior);
+                        return;
+                    }catch(IOException ex){
+                        int error=ex.HResult & 0xffff;
+                        if(File.Exists(prior)){
+                            if(!File.Exists(path))File.Move(prior,Local(path));
+                            throw;
+                        }
+                        if((error!=32 && error!=33 && error!=1175 && error!=1176) ||
+                           attempt>=5 || !File.Exists(temp))throw;
+                        System.Threading.Thread.Sleep(40<<attempt);
+                    }
+                }
+            }
+            finally {DiscardStage(temp);}
         }
         byte[][] Originals(){
             string[] digest=Encoding.ASCII.GetString(Read(Path.Combine(backup,"checksums"),512)).Split('\n');
@@ -160,13 +187,15 @@ namespace WhiteSofa {
                 for(int i=0;i<paths.Length;i++){
                     if(before[i].SequenceEqual(after[i]))continue;
                     Idle();
-                    if(!ReadGameFile(paths[i]).SequenceEqual(before[i]))throw new IOException("A file changed. Close the game and try again.");
-                    Swap(paths[i],after[i]);changed.Push(i);
+                    Swap(paths[i],before[i],after[i]);changed.Push(i);
                     if(!ReadGameFile(paths[i]).SequenceEqual(after[i]))throw new IOException("Write verification failed.");
                 }
             }catch{
                 bool failed=false;
-                foreach(int i in changed)try{Swap(paths[i],before[i]);}catch{failed=true;}
+                foreach(int i in changed)try{
+                    Swap(paths[i],after[i],before[i]);
+                    if(!ReadGameFile(paths[i]).SequenceEqual(before[i]))failed=true;
+                }catch{failed=true;}
                 if(failed)throw new IOException("Rollback incomplete. Keep WhiteSofaPatch.Backup and use Restore.");
                 throw;
             }
